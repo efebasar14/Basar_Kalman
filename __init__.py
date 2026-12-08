@@ -1,5 +1,5 @@
 from .provider import BkalSkalGnssProvider
-from qgis.core import QgsApplication
+from qgis.core import QgsApplication, QgsMessageLog, Qgis
 from qgis.PyQt.QtWidgets import QAction
 from qgis.PyQt.QtGui import QIcon
 import os
@@ -37,8 +37,12 @@ class BkalSkalGnssPlugin:
         try:
             import processing
             processing.execAlgorithmDialog("bkal_skal_gnss:logwin_vector_filter", {})
-        except Exception:
-            pass
+        except Exception as exc:
+            QgsMessageLog.logMessage(
+                f"Could not open LogWin dialog: {exc}",
+                "B_kal + S_kal GNSS",
+                Qgis.Warning,
+            )
 
 
 def classFactory(iface):
