@@ -2,9 +2,9 @@
 name=B_kal + S_kal GNSS LogWin Filter
 qgisMinimumVersion=3.22
 description=Dynamic bound-clamping filter (B_kal + S_kal and LogWin) for GNSS point layers, epoch CSV time series, and RINEX OBS/NAV files.
-version=1.1.0
+version=1.1.1
 author=Efe Basar Yoney
-email=efe.yoney@hacettepe.edu.tr
+email=efebasaryoney@gmail.com
 about=Applies the B_kal(x) + S_kal(x) dynamic envelope and LogWin damping clamp to GNSS coordinate/phase series across vector layers, CSV files, and RINEX (.obs/.rnx + .nav) files with built-in GPS pseudorange SPP.
 tracker=https://github.com/efebasar14/Basar_Kalman/issues
 repository=https://github.com/efebasar14/Basar_Kalman
@@ -15,4 +15,4 @@ experimental=True
 deprecated=False
 hasProcessingProvider=True
 icon=icon.svg
-changelog=1.1.0 - Added RINEX OBS+NAV GPS pseudorange SPP to WGS84 points, fixed CSV column parameters and CRS point layer output.
+changelog=1.1.1 - Updated maintainer email. 1.1.0 - Added RINEX OBS+NAV GPS pseudorange SPP to WGS84 points, fixed CSV column parameters and CRS point layer output.
