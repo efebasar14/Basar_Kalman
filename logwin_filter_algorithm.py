@@ -1314,6 +1314,22 @@ class LogWinRinexFilterAlgorithm(QgsProcessingAlgorithm):
             if total > 0:
                 feedback.setProgress(80 + int((i + 1) * 20 / total))
 
+        if total > 1:
+            de_arr = np.asarray(de_list, dtype=float)
+            dn_arr = np.asarray(dn_list, dtype=float)
+            du_arr = np.asarray(du_list, dtype=float)
+            raw_3d = float(np.sqrt(np.mean(de_arr ** 2 + dn_arr ** 2 + du_arr ** 2)))
+            flt_3d = float(np.sqrt(np.mean(de_filt ** 2 + dn_filt ** 2 + du_filt ** 2)))
+            raw_std = float(np.sqrt(np.var(de_arr, ddof=1) + np.var(dn_arr, ddof=1) + np.var(du_arr, ddof=1)))
+            flt_std = float(np.sqrt(np.var(de_filt, ddof=1) + np.var(dn_filt, ddof=1) + np.var(du_filt, ddof=1)))
+            raw_bias = float(np.sqrt(np.mean(de_arr) ** 2 + np.mean(dn_arr) ** 2 + np.mean(du_arr) ** 2))
+            flt_bias = float(np.sqrt(np.mean(de_filt) ** 2 + np.mean(dn_filt) ** 2 + np.mean(du_filt) ** 2))
+            feedback.pushInfo(
+                f"RINEX {total} epochs | Accuracy (3D RMSE vs Ref): Raw={raw_3d:.3f} m, LogWin={flt_3d:.3f} m"
+            )
+            feedback.pushInfo(
+                f"Precision (3D STD): Raw={raw_std:.3f} m, LogWin={flt_std:.3f} m | Bias: Raw={raw_bias:.3f} m, LogWin={flt_bias:.3f} m"
+            )
         return {self.OUTPUT_LAYER: dest_id}
 
     def name(self):

@@ -2,7 +2,7 @@
 name=B_kal + S_kal GNSS LogWin Filter
 qgisMinimumVersion=3.22
 description=GNSS LogWin dynamic bound-clamping filter, RINEX OBS+NAV GPS SPP, and Basar-Kalman (B_opt & B_kal 0-K) LAMBDA ambiguity search-space reduction.
-version=1.2.0
+version=1.2.3
 author=Efe Basar Yoney
 email=efebasaryoney@gmail.com
 about=Provides B_kal + S_kal LogWin robust filtering for vector layers and CSV files, built-in RINEX OBS+NAV GPS SPP to WGS84 points, and Basar-Kalman (B_opt and zero-shift B_kal 0-K) carrier-phase wide-lane ambiguity search-space reduction benchmarked against Classical LAMBDA.
@@ -15,4 +15,4 @@ experimental=False
 deprecated=False
 hasProcessingProvider=True
 icon=icon.svg
-changelog=1.2.0 - Added B_opt + B_kal 0-K LAMBDA ambiguity search-space reduction tool for dual-frequency RINEX3 files and promoted to stable release. 1.1.3 - Resolved Bandit B110 check.
+changelog=1.2.3 - Increased Basar-Kalman warm-up window from 10 to 40 epochs to eliminate 1-cycle prior offset on low-noise IGS stations. 1.2.2 - Added 3D STD (precision) and Bias metrics alongside 3D RMSE (accuracy) in RINEX SPP log. 1.2.1 - Added cycle/cm ambiguity error metrics to LAMBDA vs Basar-Kalman outputs and 3D RMSE summary to RINEX SPP. 1.2.0 - Added B_opt + B_kal 0-K LAMBDA ambiguity search-space reduction tool for dual-frequency RINEX3 files and promoted to stable release. 1.1.3 - Resolved Bandit B110 check.

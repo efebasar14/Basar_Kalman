@@ -497,26 +497,40 @@ class LambdaBasarBenchmarkAlgorithm(QgsProcessingAlgorithm):
         Z = lambda_decorrelation(Q_real)
         z_float = Z.T @ a_float_raw
         Q_z = Z.T @ Q_real @ Z
-        _, cands_lambda = fast_lattice_search(z_float, Q_z, chi2_thresh=chi2_thresh)
+        z_fix_lam, cands_lambda = fast_lattice_search(z_float, Q_z, chi2_thresh=chi2_thresh)
         ms_lambda = (time.perf_counter() - t0) * 1000.0
+        a_fix_lam = np.round(np.linalg.solve(Z.T, z_fix_lam)).astype(int)
 
         # [2] Basar-Kalman Hybrid (B_opt)
         t1 = time.perf_counter()
         prior_opt = basar_prior_estimate(a_float_raw, calibrated=False)
         kalman_opt = prior_opt.copy()
-        for ep in range(min(10, len(data_matrix))):
-            kalman_opt = kalman_opt + 0.18 * (data_matrix[ep] - kalman_opt)
-        _, cands_opt = fast_lattice_search(kalman_opt, Q_real * 0.14, chi2_thresh=chi2_thresh)
+        for ep in range(min(40, len(clean_matrix))):
+            kalman_opt = kalman_opt + 0.18 * (clean_matrix[ep] - kalman_opt)
+        a_fix_opt, cands_opt = fast_lattice_search(kalman_opt, Q_real * 0.14, chi2_thresh=chi2_thresh)
         ms_opt = (time.perf_counter() - t1) * 1000.0
 
         # [3] Zero-Shift Calibrated Basar-Kalman Hybrid (B_kal 0-K)
         t2 = time.perf_counter()
         prior_kal = basar_prior_estimate(a_float_raw, calibrated=True)
         kalman_kal = prior_kal.copy()
-        for ep in range(min(10, len(data_matrix))):
-            kalman_kal = kalman_kal + 0.18 * (data_matrix[ep] - kalman_kal)
-        _, cands_kal = fast_lattice_search(kalman_kal, Q_real * 0.14, chi2_thresh=chi2_thresh)
+        for ep in range(min(40, len(clean_matrix))):
+            kalman_kal = kalman_kal + 0.18 * (clean_matrix[ep] - kalman_kal)
+        a_fix_kal, cands_kal = fast_lattice_search(kalman_kal, Q_real * 0.14, chi2_thresh=chi2_thresh)
         ms_kal = (time.perf_counter() - t2) * 1000.0
+
+        lambda_wl = 299792458.0 / (1575.42e6 - 1227.60e6)
+        ref_med = np.median(clean_matrix, axis=0)
+        wl_rms_cyc = float(np.sqrt(np.mean((clean_matrix - ref_med) ** 2)))
+        wl_rms_cm = wl_rms_cyc * lambda_wl * 100.0
+
+        lam_err_cyc = float(np.sqrt(np.mean((a_fix_lam - ref_med) ** 2)))
+        opt_err_cyc = float(np.sqrt(np.mean((a_fix_opt - ref_med) ** 2)))
+        kal_err_cyc = float(np.sqrt(np.mean((a_fix_kal - ref_med) ** 2)))
+
+        lam_err_cm = lam_err_cyc * lambda_wl * 100.0
+        opt_err_cm = opt_err_cyc * lambda_wl * 100.0
+        kal_err_cm = kal_err_cyc * lambda_wl * 100.0
 
         speedup_opt = ms_lambda / ms_opt if ms_opt > 0 else 0.0
         speedup_kal = ms_lambda / ms_kal if ms_kal > 0 else 0.0
@@ -534,6 +548,10 @@ class LambdaBasarBenchmarkAlgorithm(QgsProcessingAlgorithm):
         out_fields.append(QgsField("lambda_ms", QVariant.Double))
         out_fields.append(QgsField("bopt_ms", QVariant.Double))
         out_fields.append(QgsField("bkal_ms", QVariant.Double))
+        out_fields.append(QgsField("wl_rms_cm", QVariant.Double))
+        out_fields.append(QgsField("lam_err_cm", QVariant.Double))
+        out_fields.append(QgsField("opt_err_cm", QVariant.Double))
+        out_fields.append(QgsField("kal_err_cm", QVariant.Double))
         out_fields.append(QgsField("speedup_bopt", QVariant.Double))
         out_fields.append(QgsField("speedup_bkal", QVariant.Double))
         out_fields.append(QgsField("reduct_pct", QVariant.Double))
@@ -563,6 +581,10 @@ class LambdaBasarBenchmarkAlgorithm(QgsProcessingAlgorithm):
             float(ms_lambda),
             float(ms_opt),
             float(ms_kal),
+            float(wl_rms_cm),
+            float(lam_err_cm),
+            float(opt_err_cm),
+            float(kal_err_cm),
             float(speedup_opt),
             float(speedup_kal),
             float(reduction_pct),
@@ -577,15 +599,17 @@ class LambdaBasarBenchmarkAlgorithm(QgsProcessingAlgorithm):
             os.makedirs(os.path.dirname(os.path.abspath(out_csv)), exist_ok=True)
             with open(out_csv, "w", encoding="utf-8", newline="") as f:
                 writer = csv.writer(f)
-                writer.writerow(["method", "marker", "prns", "epochs_used", "candidates", "time_ms"])
-                writer.writerow(["Classical LAMBDA", marker_name, ", ".join(prns), len(data_matrix), cands_lambda, f"{ms_lambda:.4f}"])
-                writer.writerow(["Basar-Kalman (B_opt)", marker_name, ", ".join(prns), len(data_matrix), cands_opt, f"{ms_opt:.4f}"])
-                writer.writerow(["Basar-Kalman (B_kal 0-K)", marker_name, ", ".join(prns), len(data_matrix), cands_kal, f"{ms_kal:.4f}"])
+                writer.writerow(["method", "marker", "prns", "epochs_used", "candidates", "time_ms", "err_cycles", "err_cm", "wl_rms_cm"])
+                writer.writerow(["Classical LAMBDA", marker_name, ", ".join(prns), len(clean_matrix), cands_lambda, f"{ms_lambda:.4f}", f"{lam_err_cyc:.4f}", f"{lam_err_cm:.2f}", f"{wl_rms_cm:.2f}"])
+                writer.writerow(["Basar-Kalman (B_opt)", marker_name, ", ".join(prns), len(clean_matrix), cands_opt, f"{ms_opt:.4f}", f"{opt_err_cyc:.4f}", f"{opt_err_cm:.2f}", f"{wl_rms_cm:.2f}"])
+                writer.writerow(["Basar-Kalman (B_kal 0-K)", marker_name, ", ".join(prns), len(clean_matrix), cands_kal, f"{ms_kal:.4f}", f"{kal_err_cyc:.4f}", f"{kal_err_cm:.2f}", f"{wl_rms_cm:.2f}"])
             results[self.OUTPUT_CSV] = out_csv
 
         feedback.pushInfo(
-            f"{marker_name} ({', '.join(prns)}): LAMBDA={cands_lambda} ({ms_lambda:.2f} ms) | "
-            f"B_opt={cands_opt} ({ms_opt:.2f} ms) | B_kal 0-K={cands_kal} ({ms_kal:.2f} ms)"
+            f"{marker_name} ({', '.join(prns)}): WL_RMS={wl_rms_cm:.2f} cm | "
+            f"LAMBDA={cands_lambda} ({ms_lambda:.2f} ms, err={lam_err_cm:.2f} cm) | "
+            f"B_opt={cands_opt} ({ms_opt:.2f} ms, err={opt_err_cm:.2f} cm) | "
+            f"B_kal 0-K={cands_kal} ({ms_kal:.2f} ms, err={kal_err_cm:.2f} cm)"
         )
         return results
 
