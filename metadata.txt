@@ -1,18 +1,18 @@
 [general]
 name=B_kal + S_kal GNSS LogWin Filter
 qgisMinimumVersion=3.22
-description=Dynamic bound-clamping filter (B_kal + S_kal and LogWin) for GNSS point layers, epoch CSV time series, and RINEX OBS/NAV files.
-version=1.1.3
+description=GNSS LogWin dynamic bound-clamping filter, RINEX OBS+NAV GPS SPP, and Basar-Kalman (B_opt & B_kal 0-K) LAMBDA ambiguity search-space reduction.
+version=1.2.0
 author=Efe Basar Yoney
 email=efebasaryoney@gmail.com
-about=Applies the B_kal(x) + S_kal(x) dynamic envelope and LogWin damping clamp to GNSS coordinate/phase series across vector layers, CSV files, and RINEX (.obs/.rnx + .nav) files with built-in GPS pseudorange SPP.
+about=Provides B_kal + S_kal LogWin robust filtering for vector layers and CSV files, built-in RINEX OBS+NAV GPS SPP to WGS84 points, and Basar-Kalman (B_opt and zero-shift B_kal 0-K) carrier-phase wide-lane ambiguity search-space reduction benchmarked against Classical LAMBDA.
 tracker=https://github.com/efebasar14/Basar_Kalman/issues
 repository=https://github.com/efebasar14/Basar_Kalman
 homepage=https://github.com/efebasar14/Basar_Kalman
-tags=gnss,rinex,spp,kalman,logwin,filter,processing
+tags=gnss,rinex,lambda,ambiguity,spp,kalman,logwin,filter,geodesy,processing
 category=Analysis
-experimental=True
+experimental=False
 deprecated=False
 hasProcessingProvider=True
 icon=icon.svg
-changelog=1.1.3 - Replaced silent try/except/pass with QgsMessageLog in __init__.py to pass Bandit security scan. 1.1.2 - Bumped version for unique release.
+changelog=1.2.0 - Added B_opt + B_kal 0-K LAMBDA ambiguity search-space reduction tool for dual-frequency RINEX3 files and promoted to stable release. 1.1.3 - Resolved Bandit B110 check.

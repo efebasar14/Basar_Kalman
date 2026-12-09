@@ -6,6 +6,7 @@ from .logwin_filter_algorithm import (
     LogWinCsvFilterAlgorithm,
     LogWinRinexFilterAlgorithm,
 )
+from .basar_lambda_engine import LambdaBasarBenchmarkAlgorithm
 
 
 class BkalSkalGnssProvider(QgsProcessingProvider):
@@ -26,3 +27,4 @@ class BkalSkalGnssProvider(QgsProcessingProvider):
         self.addAlgorithm(LogWinVectorFilterAlgorithm())
         self.addAlgorithm(LogWinCsvFilterAlgorithm())
         self.addAlgorithm(LogWinRinexFilterAlgorithm())
+        self.addAlgorithm(LambdaBasarBenchmarkAlgorithm())
