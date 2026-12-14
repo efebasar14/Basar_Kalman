@@ -433,7 +433,7 @@ class LambdaBasarBenchmarkAlgorithm(QgsProcessingAlgorithm):
                 type=QgsProcessingParameterNumber.Integer,
                 defaultValue=100,
                 minValue=10,
-                maxValue=5000,
+                maxValue=10000,
             )
         )
         self.addParameter(
@@ -443,7 +443,7 @@ class LambdaBasarBenchmarkAlgorithm(QgsProcessingAlgorithm):
                 type=QgsProcessingParameterNumber.Integer,
                 defaultValue=6,
                 minValue=3,
-                maxValue=8,
+                maxValue=16,
             )
         )
         self.addParameter(
@@ -454,6 +454,30 @@ class LambdaBasarBenchmarkAlgorithm(QgsProcessingAlgorithm):
                 defaultValue=14.0,
                 minValue=1.0,
                 maxValue=50.0,
+            )
+        )
+        self.addParameter(
+            QgsProcessingParameterNumber(
+                "REF_X",
+                "Optional Official Reference X (ECEF m)",
+                type=QgsProcessingParameterNumber.Double,
+                optional=True,
+            )
+        )
+        self.addParameter(
+            QgsProcessingParameterNumber(
+                "REF_Y",
+                "Optional Official Reference Y (ECEF m)",
+                type=QgsProcessingParameterNumber.Double,
+                optional=True,
+            )
+        )
+        self.addParameter(
+            QgsProcessingParameterNumber(
+                "REF_Z",
+                "Optional Official Reference Z (ECEF m)",
+                type=QgsProcessingParameterNumber.Double,
+                optional=True,
             )
         )
         self.addParameter(
@@ -604,6 +628,31 @@ class LambdaBasarBenchmarkAlgorithm(QgsProcessingAlgorithm):
                 writer.writerow(["Basar-Kalman (B_opt)", marker_name, ", ".join(prns), len(clean_matrix), cands_opt, f"{ms_opt:.4f}", f"{opt_err_cyc:.4f}", f"{opt_err_cm:.2f}", f"{wl_rms_cm:.2f}"])
                 writer.writerow(["Basar-Kalman (B_kal 0-K)", marker_name, ", ".join(prns), len(clean_matrix), cands_kal, f"{ms_kal:.4f}", f"{kal_err_cyc:.4f}", f"{kal_err_cm:.2f}", f"{wl_rms_cm:.2f}"])
             results[self.OUTPUT_CSV] = out_csv
+
+
+        ref_x_raw = parameters.get("REF_X")
+        ref_y_raw = parameters.get("REF_Y")
+        ref_z_raw = parameters.get("REF_Z")
+        if ref_x_raw is not None and ref_y_raw is not None and ref_z_raw is not None:
+            try:
+                rx, ry, rz = float(ref_x_raw), float(ref_y_raw), float(ref_z_raw)
+                if np.isfinite(rx) and np.isfinite(ry) and np.isfinite(rz) and (abs(rx) + abs(ry) + abs(rz)) > 1.0:
+                    d_xyz = np.array([approx_xyz[0] - rx, approx_xyz[1] - ry, approx_xyz[2] - rz], dtype=float)
+                    la, lo = np.radians(lat), np.radians(lon)
+                    R_enu = np.array([
+                        [-np.sin(lo), np.cos(lo), 0.0],
+                        [-np.sin(la) * np.cos(lo), -np.sin(la) * np.sin(lo), np.cos(la)],
+                        [np.cos(la) * np.cos(lo), np.cos(la) * np.sin(lo), np.sin(la)],
+                    ])
+                    d_e, d_n, d_u = R_enu @ d_xyz
+                    h2d_cm = float(np.hypot(d_e, d_n) * 100.0)
+                    n3d_cm = float(np.linalg.norm(d_xyz) * 100.0)
+                    feedback.pushInfo(
+                        f"Official Ref dENU (cm): dE={d_e*100:+.2f}, dN={d_n*100:+.2f}, dU={d_u*100:+.2f} | "
+                        f"2D={h2d_cm:.2f} cm | 3D={n3d_cm:.2f} cm"
+                    )
+            except (TypeError, ValueError):
+                pass
 
         feedback.pushInfo(
             f"{marker_name} ({', '.join(prns)}): WL_RMS={wl_rms_cm:.2f} cm | "

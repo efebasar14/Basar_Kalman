@@ -23,3 +23,9 @@ A QGIS Processing plugin for GNSS time-series filtering, RINEX positioning, and 
 ## License
 
 GNU General Public License v3.0 (GPL-3.0)
+
+5. **SP3 + IF PPP Static Filter (`sp3_if_ppp`)**
+   - Uses IGS `.SP3` orbit/clock files (10th-degree Lagrange interpolation, Earth rotation, `-2 r·v/c` relativistic clock correction with `clk_sign = +1`), Saastamoinen troposphere + residual ZWD estimation, MAD robust outlier weighting, LogWin ENU smoothing, and optional official reference `X, Y, Z` or `.snx`/`.crd` coordinate comparison (`dXYZ`, `dENU` in m/cm, 2D/3D error).
+
+## Official Reference Comparison
+- Optional `Ref X (m)`, `Ref Y (m)`, `Ref Z (m)` fields or a reference file (`.snx`, `.crd`, `.ssc`, `.xyz`, `.txt`) allow direct comparison of estimated coordinates against official IGS/EUREF/SINEX coordinates (`ISTA00TUR`, `MERS00TUR`, etc.).
