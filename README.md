@@ -187,10 +187,9 @@ Eklentinin gerçek kitlekaynak (crowdsourced) CBS verilerindeki performansını 
 
 Theoretical background on noise structures in prime number distributions, $1/f$ spectral behavior, and their connection to time measurement and signal processing:
 
-* Wolf, M. (1997). *1/f noise in the distribution of prime numbers*. Physica A: Statistical Mechanics and its Applications, 241, 493–499.
+* Wolf, M. (1997). *1/f noise in the distribution of prime numbers*. Physica A: Statistical Mechanics and its Applications, 241, 493–499. https://doi.org/10.1016/S0378-4371(97)00251-3
 * Planat, M. (2001). *1/f noise, the measurement of time and number theory*. Fluctuation and Noise Letters, 1(01), R65–R79. https://doi.org/10.1142/S0219477501000135
-* Planat, M., Rosu, H. C., & Perrine, S. (2002). *Ramanujan sums for signal processing of low-frequency noise*. Physical Review E.
-
+* Planat, M., Rosu, H. C., & Perrine, S. (2002). *Ramanujan sums for signal processing of low-frequency noise*. Physical Review E, 66(5), 056128. https://doi.org/10.1103/PhysRevE.66.056128
 ---
 
 ## 📄 License / Lisans
