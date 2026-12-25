@@ -93,11 +93,7 @@ To demonstrate spatial outlier detection on real-world crowdsourced GIS data, th
 
 | Raw DiDE Dataset (`events.geojson`) | Latitude Filter (`window = 101`) | Longitude Filter (`window = 101`) |
 | :---: | :---: | :---: |
-| <img width="855" height="601" alt="Ekran görüntüsü 2026-12-25 225452" src="https://github.com/user-attachments/assets/35847528-6bb6-40a2-b1ed-8614b3eb6dd2" />
-
-|  <img width="2" height="6" alt="Ekran görüntüsü 2026-12-25 223614" src="https://github.com/user-attachments/assets/e3d57892-f40b-4129-b61f-12de9a4a291c" />
-
-<img width="1230" height="858" alt="Ekran görüntüsü 2026-12-25 224155" src="https://github.com/user-attachments/assets/6810c1cc-87c6-491b-9041-93dc4398e829" />
+| <img width="300" alt="Raw DiDE Map" src="https://github.com/user-attachments/assets/35847528-6bb6-40a2-b1ed-8614b3eb6dd2" /> | <img width="300" alt="DiDE Latitude 101" src="https://github.com/user-attachments/assets/e3d57892-f40b-4129-b61f-12de9a4a291c" /> | <img width="300" alt="DiDE Longitude 101" src="https://github.com/user-attachments/assets/6810c1cc-87c6-491b-9041-93dc4398e829" /> |
 
 ---
 
@@ -183,7 +179,7 @@ Eklentinin gerçek kitlekaynak (crowdsourced) CBS verilerindeki performansını 
 
 | Ham DiDE Verisi (`events.geojson`) | Enlem Filtresi (`window = 101`) | Boylam Filtresi (`window = 101`) |
 | :---: | :---: | :---: |
-| <img width="855" height="601" alt="Ekran görüntüsü 2026-12-25 225452" src="https://github.com/user-attachments/assets/35847528-6bb6-40a2-b1ed-8614b3eb6dd2" /> |<img width="2" height="6" alt="Ekran görüntüsü 2026-12-25 223614" src="https://github.com/user-attachments/assets/e3d57892-f40b-4129-b61f-12de9a4a291c" /> | <img width="1230" height="858" alt="Ekran görüntüsü 2026-12-25 224155" src="https://github.com/user-attachments/assets/6810c1cc-87c6-491b-9041-93dc4398e829" /> |
+| <img width="300" alt="Ham DiDE Haritası" src="https://github.com/user-attachments/assets/35847528-6bb6-40a2-b1ed-8614b3eb6dd2" /> | <img width="300" alt="DiDE Enlem 101" src="https://github.com/user-attachments/assets/e3d57892-f40b-4129-b61f-12de9a4a291c" /> | <img width="300" alt="DiDE Boylam 101" src="https://github.com/user-attachments/assets/6810c1cc-87c6-491b-9041-93dc4398e829" /> |
 
 ---
 
